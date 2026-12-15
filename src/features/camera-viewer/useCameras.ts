@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { getCameras, type Camera } from './camera-api';
+import type { Camera, CameraReader } from './camera-reader';
 
 export type CameraList =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'ready'; cameras: Camera[] };
 
-export function useCameras() {
+export function useCameras(reader: CameraReader) {
   const [list, setList] = useState<CameraList>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -15,7 +15,7 @@ export function useCameras() {
 
     async function loadCameras() {
       try {
-        const cameras = await getCameras(controller.signal);
+        const cameras = await reader.listCameras(controller.signal);
         if (!controller.signal.aborted) {
           setList({ status: 'ready', cameras });
         }
@@ -31,7 +31,7 @@ export function useCameras() {
 
     void loadCameras();
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, reader]);
 
   function retry() {
     setList({ status: 'loading' });

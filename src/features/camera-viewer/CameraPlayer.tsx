@@ -1,4 +1,4 @@
-import type { Camera } from './camera-api';
+import type { Camera } from './camera-reader';
 
 export function CameraPlayer({ camera }: { camera: Camera | undefined }) {
   return (
@@ -11,7 +11,7 @@ export function CameraPlayer({ camera }: { camera: Camera | undefined }) {
         {camera ? (
           <iframe
             key={camera.id}
-            src={camera.stream_url}
+            src={camera.streamUrl}
             title={`WebRTC player for ${camera.name} (${camera.id})`}
             allow="autoplay; fullscreen"
             allowFullScreen

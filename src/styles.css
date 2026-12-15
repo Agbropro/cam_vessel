@@ -61,3 +61,23 @@ button { cursor: pointer; }
   clip-path: polygon(0 36%, 100% 0, 100% 100%, 0 64%);
   transform: translateY(-50%);
 }
+
+.topbar-nav {
+  display: flex;
+  gap: .25rem;
+  margin-left: auto;
+}
+
+.topbar-nav button {
+  padding: .45rem .65rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  color: var(--muted);
+  background: transparent;
+}
+
+.topbar-nav button[aria-pressed='true'] {
+  border-color: var(--border);
+  color: var(--accent);
+  background: #203631;
+}

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { CameraList } from './useCameras';
 
+const searchStorageKey = 'cam-vessel:camera-search';
+
 interface CameraDirectoryProps {
   list: CameraList;
   selectedId: string | undefined;
@@ -9,12 +11,27 @@ interface CameraDirectoryProps {
 }
 
 export function CameraDirectory({ list, selectedId, onSelect, onRetry }: CameraDirectoryProps) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => {
+    try {
+      return window.localStorage.getItem(searchStorageKey) ?? '';
+    } catch {
+      return '';
+    }
+  });
   const cameras = list.status === 'ready' ? list.cameras : [];
   const search = query.trim().toLowerCase();
   const matches = cameras.filter((camera) =>
     camera.name.toLowerCase().includes(search) || camera.id.toLowerCase().includes(search),
   );
+
+  function updateQuery(value: string) {
+    setQuery(value);
+    try {
+      window.localStorage.setItem(searchStorageKey, value);
+    } catch {
+      // Search still works when browser storage is unavailable.
+    }
+  }
 
   return (
     <section className="panel directory" aria-labelledby="cameras-title">
@@ -29,7 +46,7 @@ export function CameraDirectory({ list, selectedId, onSelect, onRetry }: CameraD
             aria-label="Filter cameras by name or ID"
             placeholder="Search by name or ID"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => updateQuery(event.target.value)}
           />
         )}
       </div>

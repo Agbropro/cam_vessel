@@ -1,0 +1,37 @@
+.admin-workspace {
+  max-width: 60rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  margin-inline: auto;
+}
+
+.admin-card {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: .875rem;
+  background: var(--panel);
+}
+
+.admin-card h2 { font-size: 1.125rem; }
+.admin-signin { max-width: 27rem; margin-inline: auto; }
+.admin-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+
+.admin-card input, .admin-card button {
+  padding: .55rem .75rem;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: #10171b;
+}
+
+.admin-card input { width: 100%; }
+.admin-card button { width: fit-content; color: var(--accent); }
+.admin-card button:disabled { cursor: default; opacity: .6; }
+.admin-card p, .admin-card small { color: var(--muted); }
+.admin-card p[role='alert'] { color: #f6b1a8; }
+.admin-card p + button { margin-top: .75rem; }
+.admin-card table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
+.admin-card th, .admin-card td { padding: .65rem .5rem; border-bottom: 1px solid var(--border); }
+.admin-card th { font-weight: 600; overflow-wrap: anywhere; }
+.admin-card small { display: block; margin-top: .2rem; font-family: ui-monospace, monospace; }
