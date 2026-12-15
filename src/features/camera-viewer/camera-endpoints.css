@@ -1,0 +1,19 @@
+.endpoints-page {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: clamp(.75rem, 4vw, 3rem);
+}
+
+.endpoints-panel { padding: clamp(.75rem, 3vw, 1.5rem); }
+.endpoints-panel h2 { margin-bottom: 1rem; font-size: 1.125rem; }
+.endpoints-panel table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.endpoints-panel th, .endpoints-panel td {
+  padding: .65rem .4rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.endpoints-panel th:first-child { width: 26%; }
+.endpoints-panel code, .endpoints-panel small { color: var(--muted); font-size: .8rem; }
+.endpoints-panel small { display: block; margin-top: .25rem; }

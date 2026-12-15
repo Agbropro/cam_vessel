@@ -5,6 +5,7 @@ interface CameraResponse {
   id: string;
   name: string;
   stream_url: string;
+  rtsp_url: string;
 }
 
 export const httpCameraReader: CameraReader = {
@@ -19,6 +20,11 @@ export const httpCameraReader: CameraReader = {
       throw new Error('Camera API returned an invalid list.');
     }
 
-    return cameras.map(({ id, name, stream_url }) => ({ id, name, streamUrl: stream_url }));
+    return cameras.map(({ id, name, stream_url, rtsp_url }) => ({
+      id,
+      name,
+      streamUrl: stream_url,
+      rtspUrl: rtsp_url,
+    }));
   },
 };

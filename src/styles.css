@@ -23,6 +23,7 @@ button { cursor: pointer; }
 .topbar {
   min-height: 4.5rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .75rem;
   padding: 0 clamp(1rem, 4vw, 4rem);
