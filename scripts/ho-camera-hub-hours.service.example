@@ -1,0 +1,7 @@
+
+[Unit]
+Description=Start or stop HO Camera Hub according to local time
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /mnt/secondary/cam_vessel/scripts/ho-camera-hub-hours.sh

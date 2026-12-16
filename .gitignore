@@ -4,3 +4,6 @@ dist/
 .env.*.local
 
 .env
+/scripts/ho-camera-hub.service
+/scripts/ho-camera-hub-hours.service
+/scripts/ho-camera-hub-hours.timer

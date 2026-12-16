@@ -1,0 +1,9 @@
+[Unit]
+Description=HO Camera Hub static frontend
+
+[Service]
+Type=exec
+WorkingDirectory=/mnt/secondary/cam_vessel
+ExecStart=/usr/bin/python3 -m http.server 5173 --bind 0.0.0.0 --directory /mnt/secondary/cam_vessel/dist
+Restart=on-failure
+RestartSec=3
