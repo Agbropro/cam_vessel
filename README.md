@@ -6,7 +6,9 @@ Cam Vessel is a TypeScript frontend for finding cameras and using their streams 
 - **Stream URLs** lists the camera name and ID, the WebRTC player URL for browser viewing, and the RTSP URL for inference tools. It uses the URLs returned by FastAPI.
 - **Admin** is restricted to authorized staff. **Enable** and **Disable** save a camera setting through FastAPI. **Apply to relay** updates MediaMTX. The session stays in memory when switching pages and clears on sign-out, expiry, or full reload. Camera registration and configuration editing require additional backend endpoints.
 
-## Build and serve on Server A
+## Deploy on Server A
+
+### 1. Select Node.js
 
 Use a Node.js version that matches `package.json`. The system Node 18 on Server A is too old for this version of Vite. If the temporary Node 22 runtime is still available, select it in the shell where you will build:
 
@@ -18,7 +20,15 @@ node --version
 
 The temporary runtime is under `/tmp` and may be removed by the system. If it is missing, select a supported Node version from your user-level installation.
 
-If `.env` is missing, copy `.env.example` to `.env`. On the current LAN, the frontend uses:
+### 2. Configure the API and build
+
+From the checkout, create `.env` if you do not already have one:
+
+```sh
+test -f .env || cp .env.example .env
+```
+
+On the current LAN, the frontend uses:
 
 ```dotenv
 VITE_API_BASE_URL=http://192.168.98.6:2500
@@ -33,50 +43,62 @@ npm run build
 
 The build runs TypeScript checks and writes the site to `dist/`. Vite embeds `VITE_API_BASE_URL` in the build, so rebuild after changing the URL or frontend code. The API URL is visible to the browser.
 
-If Vite is running on port 5173, stop it with `Ctrl+C` in its terminal. For a quick LAN run, serve the built files from the project directory:
+### 3. Register the user service and timer
+
+HO Camera Hub uses a systemd user timer to run daily from 08:00 until 17:00 in Server A's local time. Git contains the [frontend service example](scripts/ho-camera-hub.service.example), [schedule service example](scripts/ho-camera-hub-hours.service.example), and [timer example](scripts/ho-camera-hub-hours.timer.example). The active copies in `scripts/` are Git-ignored.
+
+From the checkout, create any missing local units. This preserves local configuration on an existing deployment:
 
 ```sh
-python3 -m http.server 5173 --bind 0.0.0.0 --directory dist
+for unit in ho-camera-hub.service ho-camera-hub-hours.service ho-camera-hub-hours.timer; do
+  test -e "scripts/$unit" || cp "scripts/$unit.example" "scripts/$unit"
+done
 ```
 
-Open `http://192.168.98.6:5173/` from your PC. The Python server runs in the foreground and serves the site without npm or Node.
+The examples use `/mnt/secondary/cam_vessel`. If the checkout is elsewhere, update the paths in the local units and registration commands. Run the systemd commands as `nicho` without `sudo`.
 
-### Run as a service on the LAN
-
-Build `dist/` first. On Server A, create `/etc/systemd/system/ho-camera-hub.service` with `sudoedit /etc/systemd/system/ho-camera-hub.service` and paste this unit:
-
-```ini
-[Unit]
-Description=HO Camera Hub static frontend
-RequiresMountsFor=/mnt/secondary/cam_vessel/dist
-
-[Service]
-Type=exec
-User=nicho
-WorkingDirectory=/mnt/secondary/cam_vessel/dist
-ExecStart=/usr/bin/python3 -m http.server 5173 --bind 0.0.0.0 --directory /mnt/secondary/cam_vessel/dist
-Restart=on-failure
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Stop Vite or any manually started server currently using port 5173 before starting the service:
+If upgrading from the earlier setup where the frontend service itself was enabled, run `systemctl --user disable ho-camera-hub.service` to remove that startup entry. Stop any manually started server using port 5173 before enabling the timer.
 
 ```sh
-sudo systemctl daemon-reload
-sudo systemctl enable --now ho-camera-hub.service
-systemctl status ho-camera-hub.service
+systemctl --user link \
+  /mnt/secondary/cam_vessel/scripts/ho-camera-hub.service \
+  /mnt/secondary/cam_vessel/scripts/ho-camera-hub-hours.service
+systemctl --user enable --now /mnt/secondary/cam_vessel/scripts/ho-camera-hub-hours.timer
 ```
 
-The service starts on boot and keeps running after you disconnect from SSH. The LAN URL stays `http://192.168.98.6:5173/`. Check service logs with `journalctl -u ho-camera-hub.service -n 50 --no-pager`. After code or API URL changes, rebuild `dist/`. The service reads the updated files directly, so a frontend rebuild needs no service restart.
+The timer is the unit that starts at boot. Lingering is already enabled for `nicho` on Server A, so the timer can run before you log in and after you disconnect from SSH. Check it with `loginctl show-user "$(id -un)" -p Linger`.
 
-### Backend and network settings
+### 4. Verify LAN access
 
+- During scheduled hours, open `http://192.168.98.6:5173/` from your PC. Check the camera list and select a camera to test playback.
 - Add the exact frontend origin, such as `http://192.168.98.6:5173`, to FastAPI's `CORS_ORIGINS` and restart FastAPI. A change to the frontend hostname, port, or scheme changes the origin.
 - The browser needs network access to FastAPI and the MediaMTX player and WebRTC ports. From your PC, open `http://192.168.98.6:2500/cameras` directly to check API reachability.
 - When hosting over HTTPS, serve the API and player over HTTPS as well.
+
+### Status and logs
+
+```sh
+# Check the next scheduled start or stop and the frontend status.
+systemctl --user list-timers --all ho-camera-hub-hours.timer
+systemctl --user status ho-camera-hub.service
+
+# Show recent web server and schedule logs.
+journalctl --user -u ho-camera-hub.service -u ho-camera-hub-hours.service -n 50 --no-pager
+
+# Follow web server logs until you press Ctrl+C.
+journalctl --user -u ho-camera-hub.service -f
+```
+
+The timer stays active outside scheduled hours, when the frontend service is normally inactive. To recheck the schedule immediately, run `systemctl --user start ho-camera-hub-hours.service`. To take the site offline and pause the schedule, run:
+
+```sh
+systemctl --user disable --now ho-camera-hub-hours.timer
+systemctl --user stop ho-camera-hub.service
+```
+
+### Deploy an update
+
+Select the supported Node.js runtime, update the checkout, and run `npm ci` if the lockfile changed. Run `npm run build` whenever the frontend code or `VITE_API_BASE_URL` changes. The static server serves the rebuilt files directly. If a unit example changes, review and apply the changes to your local unit. If you edit the local timer unit, run `systemctl --user daemon-reload` and `systemctl --user restart ho-camera-hub-hours.timer`.
 
 ## Run in development
 
